@@ -3,7 +3,7 @@ This ia a monorepo used for the notarial services apis, which power the [prove y
 
 ## Prerequisites
 1. A node version manager, like [nvm](https://formulae.brew.sh/formula/nvm), or [n](https://github.com/tj/n)
-2. node 24.x.x
+2. node 26.x.x
 3. npm 11 or later
 4. Docker >= 3.9 - [Install docker engine](https://docs.docker.com/engine/install/)
 

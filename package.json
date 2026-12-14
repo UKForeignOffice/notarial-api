@@ -4,7 +4,7 @@
   "private": true,
   "engineStrict": true,
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "workspaces": [
     "api",
