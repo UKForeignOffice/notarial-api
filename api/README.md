@@ -6,7 +6,7 @@ The API should parse user's data, render email templates etc.
 
 ## Prerequisites
 1. A node version manager, like [nvm](https://formulae.brew.sh/formula/nvm), or [n](https://github.com/tj/n)
-2. node 24.x.x
+2. node 26.x.x
 3. npm 11 or later
 4. Docker >= 3.9 - [Install docker engine](https://docs.docker.com/engine/install/) 
 
@@ -14,7 +14,7 @@ The API should parse user's data, render email templates etc.
 You can get this repo up and running in two ways; either via `node` and `npm` directly, or via Docker.
 
 ### Getting started with Node and npm
-You will need node 24 in order to run the server locally using node.
+You will need node 26 in order to run the server locally using node.
 
 To start the server from the root of the project, run the following commands:
 ```
