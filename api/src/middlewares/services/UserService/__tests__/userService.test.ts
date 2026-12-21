@@ -7,6 +7,7 @@ jest.mock("config", () => ({
       "Notify.Template.affirmationUserConfirmation": "affirmation-template",
       "Notify.Template.affirmationUserConfirmationSimplified": "affirmation-simplified-template",
       "Notify.Template.cniUserConfirmation": "cni-template",
+      "Notify.Template.cniUserConfirmationSimplified": "cni-simplified-template",
       "Notify.Template.cniUserPostalConfirmation": "cni-postal-template",
       "Notify.Template.mscUserConfirmation": "msc-template",
       "Notify.Template.cniMSCUserConfirmation": "cni-msc-template",
@@ -57,6 +58,9 @@ describe("sendEmailToUser - Marriage templates", () => {
     ${"exchange - postal"}                        | ${{}}                       | ${{ type: "exchange", postal: false }} | ${"exchange-template"}
     ${"cni - defaults to cni"}                    | ${{}}                       | ${{ type: "cni" }}                     | ${"cni-template"}
     ${"cni - country supports postal / delivery"} | ${{ country: "Bulgaria" }}  | ${{ type: "cni", postal: true }}       | ${"cni-postal-template"}
+    ${"cni - simplified"}                         | ${{ country: "Bulgaria" }}  | ${{ type: "cni", source: "simplified-marriage-v1" }}                  | ${"cni-simplified-template"}
+    ${"cni - simplified, postal"}                 | ${{ country: "Bulgaria" }}  | ${{ type: "cni", postal: true, source: "simplified-marriage-v1" }}    | ${"cni-simplified-template"}
+    ${"cni - simplified, explicit cni service"}   | ${{ service: "cni" }}       | ${{ type: "cni", source: "simplified-marriage-v1" }}                  | ${"cni-simplified-template"}
     ${"cni - msc"}                                | ${{ service: "msc" }}       | ${{ type: "cni" }}                     | ${"msc-template"}
     ${"cni - defaults to cni"}                    | ${{ service: "cniAndMsc" }} | ${{ type: "cni" }}                     | ${"cni-msc-template"}
   `(`$template is returned for $label`, async ({ answers, metadata, template }) => {
@@ -65,6 +69,27 @@ describe("sendEmailToUser - Marriage templates", () => {
     expect(sendEmailSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         template,
+      })
+    );
+  });
+
+  test("cni - simplified adds the same extra personalisation as simplified affirmation", async () => {
+    await userService.sendEmailToUser({
+      answers: { firstName: "test", emailAddress: "test@example.com", country: "Italy", isCivilPartnership: "true" },
+      metadata: { type: "cni", source: "simplified-marriage-v1", reference: "ref" },
+    });
+
+    expect(sendEmailSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        template: "cni-simplified-template",
+        options: expect.objectContaining({
+          personalisation: expect.objectContaining({
+            duration: expect.any(String),
+            ceremonyType: "civil partnership",
+            registrationType: "civil partnerships",
+            previousNames: false,
+          }),
+        }),
       })
     );
   });

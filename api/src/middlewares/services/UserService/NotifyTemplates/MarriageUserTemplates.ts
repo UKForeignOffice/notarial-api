@@ -14,6 +14,7 @@ export class MarriageUserTemplates implements UserTemplateGroup {
     };
     exchange: Record<PostalVariant, string>;
     cni: Record<CNISubGroup, Record<PostalVariant, string>>;
+    cniSimplified: Record<PostalVariant, string>;
   };
   constructor() {
     this.templates = {
@@ -41,6 +42,10 @@ export class MarriageUserTemplates implements UserTemplateGroup {
           postal: config.get<string>("Notify.Template.cniMSCUserConfirmation"),
         },
       },
+      cniSimplified: {
+        inPerson: config.get<string>("Notify.Template.cniUserConfirmationSimplified"),
+        postal: config.get<string>("Notify.Template.cniUserConfirmationSimplified"),
+      },
       exchange: {
         inPerson: config.get<string>("Notify.Template.exchangeUserConfirmation"),
         postal: config.get<string>("Notify.Template.exchangeUserPostalConfirmation"),
@@ -53,15 +58,15 @@ export class MarriageUserTemplates implements UserTemplateGroup {
     const { type } = data.metadata;
 
     let isPostalApplication = metadata.postal;
+    const isSimplified = metadata.source === "simplified-marriage-v1";
 
     const postalVariant = this.getPostalVariant(answers, isPostalApplication, type);
     let template, builder;
 
     if (type === "cni") {
       const serviceSubtype = (answers.service ?? "cni") as MarriageFormType;
-      template = this.templates.cni[serviceSubtype][postalVariant];
+      template = isSimplified && serviceSubtype === "cni" ? this.templates.cniSimplified[postalVariant] : this.templates.cni[serviceSubtype][postalVariant];
     } else if (type === "affirmation") {
-      const isSimplified = metadata.source === "simplified-marriage-v1";
       template = this.templates.affirmation[isSimplified ? "simplified" : "legacy"][postalVariant];
     } else {
       template = this.templates.exchange[postalVariant];
@@ -71,9 +76,10 @@ export class MarriageUserTemplates implements UserTemplateGroup {
 
     builder = personalisationBuilder[postalVariant];
 
-    // Only the simplified affirmation template uses a `duration` placeholder.
-    // Wrap the shared builder to append it without affecting other templates.
-    if (type === "affirmation" && metadata.source === "simplified-marriage-v1") {
+    // Only the simplified affirmation and simplified CNI templates use these extra placeholders.
+    // Wrap the shared builder to append them without affecting other templates.
+    const isSimplifiedCni = type === "cni" && isSimplified && (answers.service ?? "cni") === "cni";
+    if ((type === "affirmation" && isSimplified) || isSimplifiedCni) {
       const baseBuilder = builder;
       builder = (answers: AnswersHashMap, meta: { reference: string; payment?: PayMetadata; type?: FormType }) => {
         const personalisation = baseBuilder(answers, meta);
