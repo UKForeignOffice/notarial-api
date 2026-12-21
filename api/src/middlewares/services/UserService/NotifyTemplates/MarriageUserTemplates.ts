@@ -13,7 +13,10 @@ export class MarriageUserTemplates implements UserTemplateGroup {
       legacy: Record<PostalVariant, string>;
     };
     exchange: Record<PostalVariant, string>;
-    cni: Record<CNISubGroup, Record<PostalVariant, string>>;
+    cni: {
+      simplified: Record<PostalVariant, string>;
+      legacy: Record<CNISubGroup, Record<PostalVariant, string>>;
+    };
   };
   constructor() {
     this.templates = {
@@ -28,17 +31,23 @@ export class MarriageUserTemplates implements UserTemplateGroup {
         },
       },
       cni: {
-        cni: {
-          inPerson: config.get<string>("Notify.Template.cniUserConfirmation"),
-          postal: config.get<string>("Notify.Template.cniUserPostalConfirmation"),
+        simplified: {
+          inPerson: config.get<string>("Notify.Template.cniUserConfirmationSimplified"),
+          postal: config.get<string>("Notify.Template.cniUserConfirmationSimplified"),
         },
-        msc: {
-          inPerson: config.get<string>("Notify.Template.mscUserConfirmation"),
-          postal: config.get<string>("Notify.Template.mscUserConfirmation"),
-        },
-        cniAndMsc: {
-          inPerson: config.get<string>("Notify.Template.cniMSCUserConfirmation"),
-          postal: config.get<string>("Notify.Template.cniMSCUserConfirmation"),
+        legacy: {
+          cni: {
+            inPerson: config.get<string>("Notify.Template.cniUserConfirmation"),
+            postal: config.get<string>("Notify.Template.cniUserPostalConfirmation"),
+          },
+          msc: {
+            inPerson: config.get<string>("Notify.Template.mscUserConfirmation"),
+            postal: config.get<string>("Notify.Template.mscUserConfirmation"),
+          },
+          cniAndMsc: {
+            inPerson: config.get<string>("Notify.Template.cniMSCUserConfirmation"),
+            postal: config.get<string>("Notify.Template.cniMSCUserConfirmation"),
+          },
         },
       },
       exchange: {
@@ -53,15 +62,15 @@ export class MarriageUserTemplates implements UserTemplateGroup {
     const { type } = data.metadata;
 
     let isPostalApplication = metadata.postal;
+    const isSimplified = metadata.source === "simplified-marriage-v1";
 
     const postalVariant = this.getPostalVariant(answers, isPostalApplication, type);
     let template, builder;
 
     if (type === "cni") {
       const serviceSubtype = (answers.service ?? "cni") as MarriageFormType;
-      template = this.templates.cni[serviceSubtype][postalVariant];
+      template = isSimplified ? this.templates.cni.simplified[postalVariant] : this.templates.cni.legacy[serviceSubtype][postalVariant];
     } else if (type === "affirmation") {
-      const isSimplified = metadata.source === "simplified-marriage-v1";
       template = this.templates.affirmation[isSimplified ? "simplified" : "legacy"][postalVariant];
     } else {
       template = this.templates.exchange[postalVariant];
@@ -71,9 +80,9 @@ export class MarriageUserTemplates implements UserTemplateGroup {
 
     builder = personalisationBuilder[postalVariant];
 
-    // Only the simplified affirmation template uses a `duration` placeholder.
-    // Wrap the shared builder to append it without affecting other templates.
-    if (type === "affirmation" && metadata.source === "simplified-marriage-v1") {
+    // Only the simplified affirmation and simplified CNI templates use these extra placeholders.
+    // Wrap the shared builder to append them without affecting other templates.
+    if ((type === "affirmation" || type === "cni") && isSimplified) {
       const baseBuilder = builder;
       builder = (answers: AnswersHashMap, meta: { reference: string; payment?: PayMetadata; type?: FormType }) => {
         const personalisation = baseBuilder(answers, meta);

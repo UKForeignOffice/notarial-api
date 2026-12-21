@@ -7,6 +7,7 @@
       "affirmationUserConfirmation": "NOTIFY_TEMPLATE_AFFIRMATION_USER_CONFIRMATION",
       "affirmationUserConfirmationSimplified": "NOTIFY_TEMPLATE_AFFIRMATION_USER_CONFIRMATION_SIMPLIFIED",
       "cniUserConfirmation": "NOTIFY_TEMPLATE_CNI_USER_CONFIRMATION",
+      "cniUserConfirmationSimplified": "NOTIFY_TEMPLATE_CNI_USER_CONFIRMATION_SIMPLIFIED",
       "cniUserPostalConfirmation": "NOTIFY_TEMPLATE_CNI_USER_POSTAL_CONFIRMATION",
       "exchangeUserConfirmation": "NOTIFY_TEMPLATE_EXCHANGE_USER_CONFIRMATION",
       "exchangeUserPostalConfirmation": "NOTIFY_TEMPLATE_EXCHANGE_USER_POSTAL_CONFIRMATION",
