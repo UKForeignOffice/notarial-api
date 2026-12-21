@@ -42,7 +42,7 @@ export function buildInPersonPersonalisation(answers: AnswersHashMap, metadata: 
     firstName: answers.firstName,
     post: getPostForMarriage(country, post),
     country,
-    bookingLink: bookingLink,
+    bookingLink,
     localRequirements: additionalContext.localRequirements ?? "",
     civilPartnership: additionalContext.civilPartnership,
     reference: metadata.reference,

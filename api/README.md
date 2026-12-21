@@ -58,6 +58,8 @@ It will generate an email body to be sent via SES. The attachments are not added
 ### POST `/forms/emails/notify`
 This route is used to parse the user's data to generate the confirmation email for the user. The request will come from the NOTIFY_PROCESS job.
 
+For in-person marriage confirmations, CABS booking links use the live service when `NODE_ENV` is `production` and the CABS sandbox otherwise. Other booking links are unchanged.
+
 
 ### Environment variables
 
@@ -71,6 +73,7 @@ This route is used to parse the user's data to generate the confirmation email f
 | `NOTIFY_TEMPLATE_EXCHANGE_USER_POSTAL_CONFIRMATION` | Notify template which sends a confirmation email to the user for the /cni                                                                       |                                              |
 | `NOTIFY_TEMPLATE_POST_NOTIFICATION`                 | Notify template which alerts embassies that they have an application                                                                            |                                              |
 | `NOTIFY_TEMPLATE_CNI_USER_CONFIRMATION`             | the template id to be used for sending the confirmation email to the user when they submit a CNI form                                           |                                              |
+| `NOTIFY_TEMPLATE_CNI_USER_CONFIRMATION_SIMPLIFIED`  | the template id to be used for the confirmation email when a simplified CNI form (`source: simplified-marriage-v1`) is submitted               |                                              |
 | `NOTIFY_TEMPLATE_EXCHANGE_POSTAL_USER_CONFIRMATION` | the template id to be used for sending the confirmation email to the user when they submit a postal CNI exchange form                           |                                              |
 | `QUEUE_URL`                                         | The connection string to the database, including username and password                                                                          | postgres://user:root@localhost:5432/notarial |
 | `ARCHIVE_FAILED_AFTER_DAYS`                         | How long to keep failed jobs in the pgboss.job before moving it to pgboss.archive                                                               | 30                                           |
